@@ -76,3 +76,20 @@ temp/
 
 # OS files
 Thumbs.db
+
+GEMINI.md
+
+# Native Android (android-native/)
+android-native/.gradle/
+android-native/.idea/
+android-native/build/
+android-native/app/.gradle/
+android-native/app/build/
+android-native/local.properties
+android-native/app/local.properties
+android-native/app/google-services.json
+
+# Debug/diagnostic files from ADB testing
+android-native/*.txt
+android-native/*.xml
+!android-native/app/src/**/*.xml
