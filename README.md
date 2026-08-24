@@ -11,6 +11,8 @@ Road Watch is a civic-tech web application that empowers citizens to report road
 [![Capacitor](https://img.shields.io/badge/Capacitor-6-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 
+> **🚨 NEW CONTRIBUTORS:** Please read the [**Setup & Testing Guide**](./SETUP_AND_TESTING_GUIDE.md) for a detailed, step-by-step walkthrough on installing dependencies, running the app, and executing the testing suite!
+
 ---
 
 ## 📑 Table of Contents
@@ -24,6 +26,7 @@ Road Watch is a civic-tech web application that empowers citizens to report road
   - [Installation](#installation)
   - [Environment Variables](#environment-variables)
   - [Running Locally](#running-locally)
+- [QA & Automated Testing](#-qa--automated-testing)
 - [Firebase Setup](#-firebase-setup)
 - [Android / Capacitor Build](#-android--capacitor-build)
 - [Deployment](#-deployment)
@@ -250,6 +253,19 @@ To preview a production build locally:
 npm run build
 npm run preview
 ```
+
+---
+
+## 🧪 QA & Automated Testing
+
+Road Watch features a comprehensive, fully automated QA suite designed to ensure absolute reliability across the platform. All test results are compiled into a dynamic HTML dashboard (`npm run test:report`).
+
+- **End-to-End (E2E) UI Testing**: Powered by **Selenium WebDriver** and Mocha. Automated browser sessions test all critical user flows, including authentication, map rendering, reporting, and admin controls.
+- **Load & Stress Testing**: Powered by **k6**. Simulates heavy concurrent traffic against the Vite server and static assets to ensure the app doesn't buckle during sudden traffic spikes.
+- **Security & Vulnerability Auditing**: Automatically scans the dependency tree for known CVEs, failing the pipeline if any Critical vulnerabilities are detected.
+- **Application Performance Monitoring (APM)**: Powered by **Google Firebase APM**. Silently runs in the background of both the web and native Android apps to collect real-world performance metrics (rendering times, network latency) and sends them to the Firebase Console.
+
+For a detailed walkthrough on running these tests, see the [Setup & Testing Guide](./SETUP_AND_TESTING_GUIDE.md).
 
 ---
 
@@ -489,6 +505,10 @@ Create a `.env` file in the project root using `.env.example` as your template.
 | `npm run android:open` | Build, sync, and open in Android Studio |
 | `npm run android:sync` | Sync latest web build to Android without rebuilding |
 | `npm run generate-assets` | Generate Android icons & splash screens from source images |
+| `npm run test:selenium` | Run E2E UI tests in an automated Chrome browser |
+| `npm run test:load` | Run k6 concurrent load/stress tests |
+| `npm run test:security` | Audit dependencies for CVEs and vulnerabilities |
+| `npm run test:report` | Compile all test outputs into the HTML QA Dashboard |
 
 ---
 
