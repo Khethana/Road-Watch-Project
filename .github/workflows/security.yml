@@ -35,3 +35,19 @@ jobs:
           name: security-audit-report
           path: tests/reports/security-report.json
           retention-days: 7
+
+      - name: Write workflow summary
+        if: always()
+        run: |
+          cat << 'EOF' >> $GITHUB_STEP_SUMMARY
+          ### Security Audit Summary
+          Triggered on `${{ github.event_name }}` for branch `${{ github.ref_name }}` on `ubuntu-latest`:
+
+          1. **Checkout repository** (`actions/checkout@v4`) — downloaded repo onto runner.
+          2. **Setup Node.js** (`actions/setup-node@v4`) — installed Node.js 20 with `npm` cache.
+          3. **Install dependencies** (`npm ci`) — installed lockfile dependencies.
+          4. **Run security audit** (`npm run test:security`) — scanned `npm audit --json` for high/critical vulnerabilities.
+          5. **Upload security report** (`actions/upload-artifact@v4`) — saved `tests/reports/security-report.json` for 7 days.
+
+          **Result:** `${{ job.status }}`
+          EOF

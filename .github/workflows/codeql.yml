@@ -38,3 +38,18 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:${{ matrix.language }}"
+
+      - name: Write workflow summary
+        if: always()
+        run: |
+          cat << 'EOF' >> $GITHUB_STEP_SUMMARY
+          ### CodeQL Analysis Summary (`${{ matrix.language }}`)
+          Triggered on `${{ github.event_name }}` for branch `${{ github.ref_name }}` on `ubuntu-latest`:
+
+          1. **Checkout repository** (`actions/checkout@v4`) — downloaded repo onto runner.
+          2. **Initialize CodeQL** (`github/codeql-action/init@v3`) — configured `${{ matrix.language }}` database.
+          3. **Autobuild** (`github/codeql-action/autobuild@v3`) — prepared source for analysis.
+          4. **Perform CodeQL Analysis** (`github/codeql-action/analyze@v3`) — uploaded static security findings.
+
+          **Result:** `${{ job.status }}`
+          EOF

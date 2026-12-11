@@ -28,3 +28,19 @@ jobs:
 
       - name: TypeScript type check
         run: npx tsc --noEmit
+
+      - name: Write workflow summary
+        if: always()
+        run: |
+          cat << 'EOF' >> $GITHUB_STEP_SUMMARY
+          ### Lint & Type Check Summary
+          Triggered on `${{ github.event_name }}` for branch `${{ github.ref_name }}` on `ubuntu-latest`:
+
+          1. **Checkout repository** (`actions/checkout@v4`) — downloaded repo onto runner.
+          2. **Setup Node.js** (`actions/setup-node@v4`) — installed Node.js 20 with `npm` cache.
+          3. **Install dependencies** (`npm ci`) — installed lockfile dependencies.
+          4. **Run ESLint** (`npm run lint`) — checked code quality and React Hooks rules.
+          5. **TypeScript type check** (`npx tsc --noEmit`) — verified strict type safety.
+
+          **Result:** `${{ job.status }}`
+          EOF

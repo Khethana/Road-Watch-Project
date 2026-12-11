@@ -43,3 +43,19 @@ jobs:
           name: road-watch-dist
           path: dist/
           retention-days: 7
+
+      - name: Write workflow summary
+        if: always()
+        run: |
+          cat << 'EOF' >> $GITHUB_STEP_SUMMARY
+          ### Web Production Build Summary
+          Triggered on `${{ github.event_name }}` for branch `${{ github.ref_name }}` on `ubuntu-latest`:
+
+          1. **Checkout repository** (`actions/checkout@v4`) — downloaded repo onto runner.
+          2. **Setup Node.js** (`actions/setup-node@v4`) — installed Node.js 20 with `npm` cache.
+          3. **Install dependencies** (`npm ci`) — installed lockfile dependencies.
+          4. **Build production bundle** (`npm run build`) — ran `tsc && vite build` into `dist/`.
+          5. **Upload `dist/` artifact** (`actions/upload-artifact@v4`) — saved `road-watch-dist` for 7 days.
+
+          **Result:** `${{ job.status }}`
+          EOF
