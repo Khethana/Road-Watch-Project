@@ -36,18 +36,23 @@ jobs:
           path: tests/reports/security-report.json
           retention-days: 7
 
-      - name: Write workflow summary
+      - name: Write security report table to summary
         if: always()
         run: |
-          cat << 'EOF' >> $GITHUB_STEP_SUMMARY
-          ### Security Audit Summary
-          Triggered on `${{ github.event_name }}` for branch `${{ github.ref_name }}` on `ubuntu-latest`:
-
-          1. **Checkout repository** (`actions/checkout@v4`) — downloaded repo onto runner.
-          2. **Setup Node.js** (`actions/setup-node@v4`) — installed Node.js 20 with `npm` cache.
-          3. **Install dependencies** (`npm ci`) — installed lockfile dependencies.
-          4. **Run security audit** (`npm run test:security`) — scanned `npm audit --json` for high/critical vulnerabilities.
-          5. **Upload security report** (`actions/upload-artifact@v4`) — saved `tests/reports/security-report.json` for 7 days.
-
-          **Result:** `${{ job.status }}`
-          EOF
+          node -e '
+            const fs = require("fs");
+            const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+            const reportPath = "tests/reports/security-report.json";
+            let md = "### Security Audit Report\n\n";
+            if (fs.existsSync(reportPath)) {
+              const r = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+              md += "| Metric | Value |\n| --- | --- |\n";
+              md += `| Critical Vulnerabilities | ${r.critical} |\n`;
+              md += `| High Vulnerabilities | ${r.high} |\n`;
+              md += `| Scan Timestamp | ${r.timestamp} |\n`;
+              md += `| Status | ${r.critical === 0 ? "Passed" : "Failed"} |\n`;
+            } else {
+              md += "Security report file was not generated.\n";
+            }
+            fs.appendFileSync(summaryFile, md);
+          '
