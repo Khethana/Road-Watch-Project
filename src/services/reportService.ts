@@ -1,6 +1,5 @@
-import { db, storage, auth } from '../config/firebase';
+import { db, auth } from '../config/firebase';
 import { collection, query, where, orderBy, getDocs, addDoc, updateDoc, doc, getDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Report, FilterState, ReportFormData, PaginatedResponse } from '../types';
 import { ENV } from '../config/env';
 import { compressImage } from '../utils/imageCompressor';
@@ -75,7 +74,7 @@ export const reportService = {
       updatedAt: now,
     };
     
-    const docRef = await addDoc(collection(db, 'reports'), reportData as any);
+    const docRef = await addDoc(collection(db, 'reports'), reportData as Record<string, unknown>);
     
     return { ...reportData, id: docRef.id } as Report;
   },

@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Report, FilterState, ReportFormData } from '../../types';
 import { reportService } from '../../services/reportService';
-import toast from 'react-hot-toast';
 
 interface ReportState {
   reports: Report[];
@@ -24,8 +23,8 @@ export const fetchReportsThunk = createAsyncThunk(
   async ({ filters, page }: { filters?: Partial<FilterState>; page?: number }, { rejectWithValue }) => {
     try {
       return await reportService.getAll(filters, page);
-    } catch (error: any) {
-      return rejectWithValue(error.message || 'Failed to fetch reports');
+    } catch (error: unknown) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch reports');
     }
   }
 );
@@ -35,8 +34,8 @@ export const createReportThunk = createAsyncThunk(
   async (formData: ReportFormData, { rejectWithValue }) => {
     try {
       return await reportService.create(formData);
-    } catch (error: any) {
-      return rejectWithValue(error.message || 'Failed to submit report');
+    } catch (error: unknown) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to submit report');
     }
   }
 );
@@ -46,8 +45,8 @@ export const updateStatusThunk = createAsyncThunk(
   async ({ id, status }: { id: string; status: Report['status'] }, { rejectWithValue }) => {
     try {
       return await reportService.updateStatus(id, status);
-    } catch (error: any) {
-      return rejectWithValue(error.message || 'Failed to update status');
+    } catch (error: unknown) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to update status');
     }
   }
 );

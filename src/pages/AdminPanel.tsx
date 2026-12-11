@@ -14,6 +14,17 @@ import Badge from '../components/ui/Badge';
 import SkeletonLoader from '../components/ui/SkeletonLoader';
 import EmptyState from '../components/ui/EmptyState';
 
+interface SortIconProps {
+  field: keyof Report;
+  sortField: keyof Report;
+  sortDirection: 'asc' | 'desc';
+}
+
+const SortIcon = ({ field, sortField, sortDirection }: SortIconProps) => {
+  if (sortField !== field) return null;
+  return sortDirection === 'asc' ? <ChevronUp size={16} className="ml-1 inline" /> : <ChevronDown size={16} className="ml-1 inline" />;
+};
+
 export const AdminPanel = () => {
   const dispatch = useAppDispatch();
   const { reports, isLoading } = useAppSelector(state => state.reports);
@@ -40,7 +51,7 @@ export const AdminPanel = () => {
     try {
       await dispatch(updateStatusThunk({ id, status: newStatus })).unwrap();
       toast.success(`Admin action: Report #${id.substring(0, 8)} status changed to ${newStatus.replace('_', ' ')}`);
-    } catch (error) {
+    } catch {
       toast.error('Failed to update status');
     } finally {
       setUpdatingId(null);
@@ -48,8 +59,8 @@ export const AdminPanel = () => {
   };
 
   const sortedReports = [...reports].sort((a, b) => {
-    let valA = a[sortField];
-    let valB = b[sortField];
+    const valA = a[sortField];
+    const valB = b[sortField];
     
     if (typeof valA === 'string' && typeof valB === 'string') {
       return sortDirection === 'asc' 
@@ -61,11 +72,6 @@ export const AdminPanel = () => {
     if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
     return 0;
   });
-
-  const SortIcon = ({ field }: { field: keyof Report }) => {
-    if (sortField !== field) return null;
-    return sortDirection === 'asc' ? <ChevronUp size={16} className="ml-1 inline" /> : <ChevronDown size={16} className="ml-1 inline" />;
-  };
 
   return (
     <motion.div
@@ -113,19 +119,19 @@ export const AdminPanel = () => {
               <thead className="bg-elevated/50 text-text-secondary uppercase text-xs border-b border-border">
                 <tr>
                   <th scope="col" className="px-6 py-4 font-medium cursor-pointer hover:text-text-primary transition-colors" onClick={() => handleSort('id')} aria-sort={sortField === 'id' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                    ID <SortIcon field="id" />
+                    ID <SortIcon field="id" sortField={sortField} sortDirection={sortDirection} />
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium cursor-pointer hover:text-text-primary transition-colors" onClick={() => handleSort('title')} aria-sort={sortField === 'title' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                    Report Details <SortIcon field="title" />
+                    Report Details <SortIcon field="title" sortField={sortField} sortDirection={sortDirection} />
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium cursor-pointer hover:text-text-primary transition-colors" onClick={() => handleSort('area')} aria-sort={sortField === 'area' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                    Location <SortIcon field="area" />
+                    Location <SortIcon field="area" sortField={sortField} sortDirection={sortDirection} />
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium cursor-pointer hover:text-text-primary transition-colors" onClick={() => handleSort('createdAt')} aria-sort={sortField === 'createdAt' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                    Date <SortIcon field="createdAt" />
+                    Date <SortIcon field="createdAt" sortField={sortField} sortDirection={sortDirection} />
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium cursor-pointer hover:text-text-primary transition-colors" onClick={() => handleSort('severity')} aria-sort={sortField === 'severity' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                    Severity <SortIcon field="severity" />
+                    Severity <SortIcon field="severity" sortField={sortField} sortDirection={sortDirection} />
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium">
                     Status Action

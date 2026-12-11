@@ -18,7 +18,7 @@ export const spendingService = {
     
     reportsSnap.forEach(doc => {
       totalComplaints++;
-      const data = doc.data() as any;
+      const data = doc.data() as { status?: string };
       if (data.status === 'resolved') roadsRepaired++;
       if (data.status === 'pending') pendingIssues++;
     });
@@ -28,7 +28,7 @@ export const spendingService = {
     const contractors = new Set<string>();
     
     spendingSnap.forEach(doc => {
-      const data = doc.data() as any;
+      const data = doc.data() as { allocated?: number; spent?: number; contractor?: string };
       totalAllocated += data.allocated || 0;
       totalSpent += data.spent || 0;
       if (data.contractor) contractors.add(data.contractor);

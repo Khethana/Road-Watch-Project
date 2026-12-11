@@ -16,6 +16,7 @@ import Modal from '../components/ui/Modal';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import { formatDate } from '../utils/formatters';
+import { Report } from '../types';
 
 export const Dashboard = () => {
   const dispatch = useAppDispatch();
@@ -42,7 +43,7 @@ export const Dashboard = () => {
     };
   }, [reports]);
 
-  const handleReportClick = (report: any) => {
+  const handleReportClick = (report: Report) => {
     dispatch(openModal({ name: 'reportDetails', data: report }));
   };
 
@@ -58,7 +59,7 @@ export const Dashboard = () => {
     );
   }
 
-  const selectedReport = modalData as any;
+  const selectedReport = modalData as Report | null;
 
   return (
     <motion.div

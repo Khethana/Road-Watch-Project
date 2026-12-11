@@ -4,7 +4,7 @@ import { Report } from '../types';
 import Card from './ui/Card';
 import Badge from './ui/Badge';
 import Button from './ui/Button';
-import { formatDate, formatRelativeTime } from '../utils/formatters';
+import { formatRelativeTime } from '../utils/formatters';
 
 interface ReportCardProps {
   report: Report;
@@ -23,7 +23,7 @@ export const ReportCard = React.memo(({ report, onClick, onUpvote }: ReportCardP
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onClick && onClick(report);
+          if (onClick) onClick(report);
         }
       }}
     >
@@ -88,7 +88,7 @@ export const ReportCard = React.memo(({ report, onClick, onUpvote }: ReportCardP
           className={`px-2 py-1 text-xs ${report.upvotes > 0 ? 'text-primary' : 'text-text-muted'}`}
           onClick={(e) => {
             e.stopPropagation();
-            onUpvote && onUpvote(report.id);
+            if (onUpvote) onUpvote(report.id);
           }}
           aria-label={`Upvote this report. Current upvotes: ${report.upvotes}`}
         >

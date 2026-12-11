@@ -8,6 +8,12 @@ import {
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { User } from '../types';
 
+const createAuthError = (message: string, cause: unknown): Error => {
+  const err = new Error(message) as Error & { cause?: unknown };
+  err.cause = cause;
+  return err;
+};
+
 export const authService = {
   login: async (credentials: { email: string; password: string }): Promise<{ user: User; token: string }> => {
     try {
@@ -23,21 +29,22 @@ export const authService = {
         user: userDoc.data() as User,
         token
       };
-    } catch (error: any) {
-      if (error.code === 'auth/wrong-password') {
-        throw new Error('Incorrect password. Please try again.');
-      } else if (error.code === 'auth/user-not-found') {
-        throw new Error('Invalid Credentials.');
-      } else if (error.code === 'auth/invalid-credential') {
-        throw new Error('Invalid credentials. Please check your email and password.');
-      } else if (error.code === 'auth/too-many-requests') {
-        throw new Error('Account locked due to too many failed attempts. Try again later.');
+    } catch (error: unknown) {
+      const fbError = error as { code?: string; message?: string };
+      if (fbError.code === 'auth/wrong-password') {
+        throw createAuthError('Incorrect password. Please try again.', error);
+      } else if (fbError.code === 'auth/user-not-found') {
+        throw createAuthError('Invalid Credentials.', error);
+      } else if (fbError.code === 'auth/invalid-credential') {
+        throw createAuthError('Invalid credentials. Please check your email and password.', error);
+      } else if (fbError.code === 'auth/too-many-requests') {
+        throw createAuthError('Account locked due to too many failed attempts. Try again later.', error);
       }
-      throw new Error(error.message || 'Login failed. Please try again.');
+      throw createAuthError(fbError.message || 'Login failed. Please try again.', error);
     }
   },
 
-  register: async (data: any): Promise<{ user: User; token: string }> => {
+  register: async (data: { email: string; password: string; name: string; ward?: string }): Promise<{ user: User; token: string }> => {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       await updateProfile(userCredential.user, { displayName: data.name });
@@ -62,11 +69,12 @@ export const authService = {
         user: newUser,
         token
       };
-    } catch (error: any) {
-      if (error.code === 'auth/email-already-in-use') {
-        throw new Error('Email is already in use');
+    } catch (error: unknown) {
+      const fbError = error as { code?: string; message?: string };
+      if (fbError.code === 'auth/email-already-in-use') {
+        throw createAuthError('Email is already in use', error);
       }
-      throw new Error(error.message || 'Registration failed');
+      throw createAuthError(fbError.message || 'Registration failed', error);
     }
   },
 

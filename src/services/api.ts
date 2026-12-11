@@ -1,6 +1,10 @@
-import axios from 'axios';
+import axios, { InternalAxiosRequestConfig } from 'axios';
 import { ENV } from '../config/env';
 import toast from 'react-hot-toast';
+
+interface TimedRequestConfig extends InternalAxiosRequestConfig {
+  metadata?: { startTime: Date };
+}
 
 
 const generateUuid = () => {
@@ -24,7 +28,7 @@ api.interceptors.request.use((config) => {
         config.headers.Authorization = `Bearer ${token}`;
       }
     }
-  } catch (e) {
+  } catch {
     // Ignore error
   }
   
@@ -32,7 +36,7 @@ api.interceptors.request.use((config) => {
   config.headers['X-App-Version'] = ENV.APP_NAME; // Assuming version is passed this way or we just use ENV var
   
   // For development timing
-  (config as any).metadata = { startTime: new Date() };
+  (config as TimedRequestConfig).metadata = { startTime: new Date() };
   
   return config;
 });
@@ -40,8 +44,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => {
     // Development logging
-    if ((import.meta as any).env?.DEV) {
-      const duration = new Date().getTime() - (response.config as any).metadata.startTime.getTime();
+    const isDev = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV;
+    const startTime = (response.config as TimedRequestConfig).metadata?.startTime;
+    if (isDev && startTime) {
+      const duration = new Date().getTime() - startTime.getTime();
       console.log(`[API] ${response.config.method?.toUpperCase()} ${response.config.url} took ${duration}ms`);
     }
     return response.data; // Return data directly as per requirements

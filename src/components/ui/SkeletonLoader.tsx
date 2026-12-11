@@ -64,8 +64,8 @@ export const SkeletonLoader = ({ variant }: SkeletonLoaderProps) => {
     return (
       <div className="w-full h-80 bg-surface border border-border rounded-xl p-4 flex flex-col justify-end items-center animate-pulse" aria-busy="true" aria-label="Loading chart">
         <div className="w-full h-full bg-elevated/50 rounded flex items-end justify-between px-2 pb-2 space-x-2">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <div key={i} className="w-full bg-elevated rounded-t" style={{ height: `${Math.random() * 60 + 20}%` }}></div>
+          {[45, 70, 35, 80, 55, 65, 40, 75, 50, 60, 85, 48].map((height, i) => (
+            <div key={i} className="w-full bg-elevated rounded-t" style={{ height: `${height}%` }}></div>
           ))}
         </div>
       </div>

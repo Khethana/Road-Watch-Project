@@ -8,7 +8,7 @@ import { ENV } from '../config/env';
 const authMiddleware: Middleware = (store) => (next) => (action) => {
   const result = next(action);
   // Persist auth state to localStorage
-  if ((action as any).type?.startsWith('auth/')) {
+  if (typeof action === 'object' && action !== null && 'type' in action && typeof (action as { type?: unknown }).type === 'string' && (action as { type: string }).type.startsWith('auth/')) {
     const authState = store.getState().auth;
     try {
       localStorage.setItem(ENV.AUTH_KEY, JSON.stringify({

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
-import { Camera as CameraIcon, MapPin, AlertCircle, Map as MapIcon, Loader } from 'lucide-react';
+import { Camera as CameraIcon, MapPin, AlertCircle } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { z } from 'zod';
@@ -18,6 +18,7 @@ import { reportSchema } from '../utils/validators';
 import { ENV } from '../config/env';
 import { useTheme } from '../hooks/useTheme';
 import { pageVariants } from '../utils/animations';
+import { ReportFormData } from '../types';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 
@@ -82,7 +83,7 @@ export const ReportIssue = () => {
   const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
-      severity: undefined as any,
+      severity: undefined as unknown as ReportFormValues['severity'],
       state: '',
       city: '',
       area: '',
@@ -166,7 +167,7 @@ export const ReportIssue = () => {
   const onSubmit = async (data: ReportFormValues) => {
     try {
       await toast.promise(
-        dispatch(createReportThunk(data as any)).unwrap(),
+        dispatch(createReportThunk(data as unknown as ReportFormData)).unwrap(),
         {
           loading: 'Submitting your report...',
           success: 'Report submitted! Thank you.',

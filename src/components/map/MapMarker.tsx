@@ -2,7 +2,6 @@ import React from 'react';
 import { Marker } from 'react-leaflet';
 import L from 'leaflet';
 import { Report } from '../../types';
-import { getSeverityColor } from '../../utils/formatters';
 
 interface MapMarkerProps {
   report: Report;

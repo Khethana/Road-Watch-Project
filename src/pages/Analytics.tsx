@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { spendingService } from '../services/spendingService';
 import { StatsData, SpendingRecord } from '../types';
@@ -19,9 +19,7 @@ export const Analytics = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchData = async () => {
-    setIsLoading(true);
-    setError(null);
+  const fetchData = useCallback(async () => {
     try {
       const [spendingData, statsData] = await Promise.all([
         spendingService.getAll(),
@@ -29,21 +27,55 @@ export const Analytics = () => {
       ]);
       setSpending(spendingData);
       setStats(statsData);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load analytics data');
+      setError(null);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load analytics data');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchData();
+    let cancelled = false;
+    async function loadAnalytics() {
+      try {
+        const [spendingData, statsData] = await Promise.all([
+          spendingService.getAll(),
+          spendingService.getSummary()
+        ]);
+        if (!cancelled) {
+          setSpending(spendingData);
+          setStats(statsData);
+          setError(null);
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load analytics data');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+    void loadAnalytics();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (error) {
     return (
       <div className="h-full flex items-center justify-center">
-        <ErrorState title="Analytics Error" description={error} onRetry={fetchData} />
+        <ErrorState
+          title="Analytics Error"
+          description={error}
+          onRetry={() => {
+            setIsLoading(true);
+            setError(null);
+            void fetchData();
+          }}
+        />
       </div>
     );
   }

@@ -1,10 +1,10 @@
 import React from 'react';
-import SkeletonLoader from './SkeletonLoader';
+import { LucideIcon } from 'lucide-react';
 
 interface StatsWidgetProps {
   title: string;
   value: string | number;
-  icon: any;
+  icon: LucideIcon;
   iconColor?: string;
   change?: { value: number; period: string };
   isLoading?: boolean;

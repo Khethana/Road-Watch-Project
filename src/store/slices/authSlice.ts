@@ -1,5 +1,5 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { AuthState, User } from '../../types';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { AuthState } from '../../types';
 import { authService } from '../../services/authService';
 import { ENV } from '../../config/env';
 
@@ -35,8 +35,8 @@ export const loginThunk = createAsyncThunk(
   async (credentials: Parameters<typeof authService.login>[0], { rejectWithValue }) => {
     try {
       return await authService.login(credentials);
-    } catch (error: any) {
-      return rejectWithValue(error.message || 'Login failed');
+    } catch (error: unknown) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Login failed');
     }
   }
 );
@@ -46,8 +46,8 @@ export const registerThunk = createAsyncThunk(
   async (data: Parameters<typeof authService.register>[0], { rejectWithValue }) => {
     try {
       return await authService.register(data);
-    } catch (error: any) {
-      return rejectWithValue(error.message || 'Registration failed');
+    } catch (error: unknown) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Registration failed');
     }
   }
 );

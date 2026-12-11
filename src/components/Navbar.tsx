@@ -1,12 +1,10 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Menu, User, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Menu, User } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { toggleSidebar } from '../store/slices/uiSlice';
-import { logoutThunk } from '../store/slices/authSlice';
 import ThemeToggle from './ui/ThemeToggle';
 import Button from './ui/Button';
-import toast from 'react-hot-toast';
 
 interface NavbarProps {
   isDashboard?: boolean;
@@ -14,14 +12,7 @@ interface NavbarProps {
 
 export const Navbar = ({ isDashboard = false }: NavbarProps) => {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector((state) => state.auth);
-
-  const handleLogout = async () => {
-    await dispatch(logoutThunk());
-    toast.success('Logged out successfully');
-    navigate('/');
-  };
 
   return (
     <header className="bg-surface border-b border-border sticky top-0 z-30 h-16 w-full">
